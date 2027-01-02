@@ -13,7 +13,8 @@
   var Icons = {
     seeds: '<path d="m5 12 7-7 7 7M12 19V5"/>',
     grabs: '<path d="M12 5v14m7-7-7 7-7-7"/>',
-    bitrate: '<path d="M15.6 2.7a10 10 0 1 0 5.7 5.7M13.4 10.6 19 5"/><circle cx="12" cy="12" r="2"/>'
+    bitrate: '<path d="M15.6 2.7a10 10 0 1 0 5.7 5.7M13.4 10.6 19 5"/><circle cx="12" cy="12" r="2"/>',
+    size: '<path d="M2.3 13.6 5.8 5a2 2 0 0 1 1.9-1.3h8.6A2 2 0 0 1 18.2 5l3.5 8.6"/><rect x="2" y="12" width="20" height="8" rx="2.5"/><path d="M6 16h.01M10 16h.01"/>'
   };
   var Codecs = {
     ac3: 'AC3', eac3: 'E-AC3', aac: 'AAC', aac_lc: 'AAC-LC', dts: 'DTS',
@@ -138,17 +139,14 @@
   function RenderMetrics(item, element) {
     Object.keys(Icons).forEach(function (name) {
       var field = item.find('.torrent-item__' + name);
-      var span = field.children('span').first();
-      if(!span.length || span.children('.torrentstyles-icon').length) return;
-      var value = parseFloat(span.text().replace(',', '.'));
-      if(!isNaN(value)) span.addClass('torrentstyles-value torrentstyles-' + Color(name, value));
-      field.contents().filter(function () { return this.nodeType === 3; }).wrap('<i class="torrentstyles-label"></i>');
-      span.addClass('torrentstyles-metric').prepend('<svg class="torrentstyles-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + Icons[name] + '</svg>');
+      var size = name === 'size';
+      var metric = size ? field : field.children('span').first();
+      if(!metric.length || metric.children('.torrentstyles-icon').length) return;
+      var value = size ? Number(element.Size) / 1073741824 : parseFloat(metric.text().replace(',', '.'));
+      if(size ? value > 0 : !isNaN(value)) metric.addClass('torrentstyles-value torrentstyles-' + Color(name, value));
+      if(!size) field.contents().filter(function () { return this.nodeType === 3; }).wrap('<i class="torrentstyles-label"></i>');
+      metric.addClass('torrentstyles-metric').prepend('<svg class="torrentstyles-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + Icons[name] + '</svg>');
     });
-
-    var size = item.find('.torrent-item__size');
-    var gb = Number(element.Size) / 1073741824;
-    if(gb > 0) size.addClass('torrentstyles-value torrentstyles-' + Color('size', gb));
   }
 
   function Classify(stream) {

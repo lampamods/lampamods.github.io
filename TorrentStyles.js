@@ -60,7 +60,6 @@
       torrentstyles_text: {ru: 'Текст', en: 'Text'},
       torrentstyles_both: {ru: 'Значки и текст', en: 'Icons and text'},
       torrentstyles_icons: {ru: 'Значки', en: 'Icons'},
-      torrentstyles_focus: {ru: 'Увеличивать выбранную карточку', en: 'Enlarge the focused card'},
       torrentstyles_audio: {ru: 'Показывать аудиокодеки', en: 'Show audio codecs'},
       torrentstyles_audio_hint: {ru: 'Если парсер передаёт данные ffprobe, на карточке появятся метки аудиодорожек', en: 'Show codec badges when the parser provides ffprobe data'},
       torrentstyles_discs: {ru: 'Скрывать диски Blu-ray', en: 'Hide Blu-ray discs'},
@@ -90,7 +89,6 @@
 
     Add('colors', true, true);
     Add('labels', 'both', false, {text: Translate('text'), both: Translate('both'), icons: Translate('icons')});
-    Add('focus', true);
     Add('audio', true, true);
     Add('discs', false, true);
   }
@@ -99,7 +97,6 @@
     var body = $(document.body);
     var mode = Lampa.Storage.field(Prefix + 'labels');
     body.toggleClass('torrentstyles-colors', Lampa.Storage.field(Prefix + 'colors'));
-    body.toggleClass('torrentstyles-focus', Lampa.Storage.field(Prefix + 'focus'));
     body.toggleClass('torrentstyles-noaudio', !Lampa.Storage.field(Prefix + 'audio'));
     body.toggleClass('torrentstyles-icons', mode === 'icons');
     body.toggleClass('torrentstyles-text', mode === 'text');
@@ -107,8 +104,6 @@
 
   function AddStyles() {
     var css = [
-      '.torrentstyles-focus .torrent-list .torrent-item{transition:transform .28s ease}',
-      '.torrentstyles-focus .torrent-list .torrent-item.focus{transform:scale(1.02);z-index:2;filter:brightness(1.04)}',
       '.torrent-list .torrentstyles-icon{width:1.1em;height:1.1em;margin-right:.32em;vertical-align:middle}',
       '.torrent-list .torrentstyles-label{font-style:normal}',
       '.torrentstyles-summary{max-width:22em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',

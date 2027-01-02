@@ -136,15 +136,17 @@
     return value <= (name === 'size' ? 200 : 100) ? 'orange' : 'red';
   }
 
-  function RenderMetrics(item, element) {
-    Object.keys(Icons).forEach(function (name) {
+  function RenderMetrics(item, element, liveonly) {
+    var names = liveonly ? ['seeds', 'grabs'] : Object.keys(Icons);
+    names.forEach(function (name) {
       var field = item.find('.torrent-item__' + name);
       var size = name === 'size';
       var metric = size ? field : field.children('span').first();
       if(!metric.length || metric.children('.torrentstyles-icon').length) return;
+      if(liveonly && name === 'seeds') metric.removeClass('torrentstyles-red torrentstyles-orange torrentstyles-yellow torrentstyles-green');
       var value = size ? Number(element.Size) / 1073741824 : parseFloat(metric.text().replace(',', '.'));
       if(size ? value > 0 : !isNaN(value)) metric.addClass('torrentstyles-value torrentstyles-' + Color(name, value));
-      if(!size) field.contents().filter(function () { return this.nodeType === 3; }).wrap('<i class="torrentstyles-label"></i>');
+      if(!size && !liveonly) field.contents().filter(function () { return this.nodeType === 3; }).wrap('<i class="torrentstyles-label"></i>');
       metric.addClass('torrentstyles-metric').prepend('<svg class="torrentstyles-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + Icons[name] + '</svg>');
     });
   }
@@ -259,8 +261,19 @@
       var parse = component.parse;
       var filter = component.filtred;
       var selected = component.selectedFilter;
+      var refresh = component.refreshSeeds;
       var destroy = component.destroy;
       var destroyed = false;
+
+      // Lampa replaces the span contents, so restore the icons and recalculate the seed color.
+      component.refreshSeeds = function () {
+        refresh.apply(component, arguments);
+        component.render().find('.torrent-item').each(function () {
+          var item = $(this);
+          var element = item.data('torrent');
+          if(element && element.LiveSeeds !== undefined) RenderMetrics(item, element, true);
+        });
+      };
 
       // Lampa calls Parser.get synchronously inside parse and keeps the response in a closure.
       component.parse = function () {

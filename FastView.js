@@ -232,7 +232,18 @@
         field: {
           name: Lampa.Lang.translate('fastview_default_source')
         },
-        onChange: function onChange() {}
+        onRender: function (item) {
+          item.attr('data-children', torrentSource).attr('data-children-value', torrentSource);
+        }
+      });
+
+      Lampa.SettingsApi.addParam({
+        component: componentName,
+        param: { name: 'fastview_instant_torrent', type: 'trigger', "default": true },
+        field: { name: Lampa.Lang.translate('fastview_instant_torrent') },
+        onRender: function (item) {
+          item.attr('data-parent', torrentSource);
+        }
       });
 
       Lampa.SettingsApi.addParam({
@@ -277,6 +288,10 @@
         ru: 'Источник по умолчанию',
         en: 'Default source'
       },
+      fastview_instant_torrent: {
+        ru: 'Сразу запускать торрент с одним видеофайлом',
+        en: 'Play torrents with a single video file immediately'
+      },
       fastview_open_immediately: {
         ru: 'Сразу открывать источник',
         en: 'Open source immediately'
@@ -300,6 +315,15 @@
     });
 
     setTimeout(register_settings, 3000);
+
+    Lampa.Listener.follow('torrent_file', function (e) {
+      if(e.type !== 'render' || e.items.length !== 1) return;
+      if(Lampa.Storage.field('fastview_default_source') !== torrentSource || !Lampa.Storage.field('fastview_instant_torrent')) return;
+
+      setTimeout(function () {
+        if(document.body.contains(e.item[0]) && e.item.children('.torrent-serial__progress').length) e.item.trigger('hover:enter');
+      }, 0);
+    });
 
     Lampa.Listener.follow('full', function (e) {
       if (e.data && e.type == 'complite' && e.subtype !== 'load_buttons') {

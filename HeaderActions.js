@@ -56,8 +56,8 @@
         en: 'Quick actions'
       },
       headeractions_description: {
-        ru: 'Быстрый доступ к топам фильмов, сериалов и истории просмотров прямо из шапки',
-        en: 'Quick access to top movies, top TV shows and watch history from the header'
+        ru: 'Быстрый доступ к топам фильмов, сериалов и истории просмотров из шапки или панели навигации',
+        en: 'Quick access to top movies, top TV shows and watch history from the header or navigation bar'
       },
       headeractions_movie: {
         ru: 'Топ фильмы',
@@ -86,6 +86,10 @@
       headeractions_show_button: {
         ru: 'Показывать кнопку в шапке',
         en: 'Show button in header'
+      },
+      headeractions_show_navigation_button: {
+        ru: 'Показывать кнопку на панели навигации',
+        en: 'Show button in navigation bar'
       }
     });
 
@@ -104,29 +108,30 @@
       { name: 'history', icon: historyIcon }
     ];
 
-    // Head.addIcon prepends elements; reverse insertion preserves intended order.
+    var search = Lampa.Storage.field('navigation_type') == 'touch' && $('.navigation-bar__item[data-action="search"]');
+    var navigation = search && search.length > 0;
+
+    // Both insertion points put the last added button first.
     actions.slice().reverse().forEach(function (action) {
-      var titleKey = 'headeractions_' + action.name;
-      var title = Lampa.Lang.translate(titleKey);
+      var key = 'headeractions_' + action.name;
+      var title = Lampa.Lang.translate(key);
 
-      action.button = Lampa.Head.addIcon(action.icon, function () {
-        if (action.name == 'history') {
-          Lampa.Router.call('favorite', {
-            title: Lampa.Lang.translate(titleKey),
-            type: 'history'
-          });
-        } else {
+      function OpenAction() {
+        if(action.name == 'history') Lampa.Router.call('favorite', { title: Lampa.Lang.translate(key), type: 'history' });
+        else {
           var source = Lampa.Storage.field('source') == 'cub' ? 'cub' : 'tmdb';
-
-          Lampa.Router.call('category_full', { url: action[source], title: Lampa.Lang.translate(titleKey), source: source, page: 1 });
+          Lampa.Router.call('category_full', { url: action[source], title: Lampa.Lang.translate(key), source: source, page: 1 });
         }
-      });
+      }
 
-      action.button.addClass('head--headeractions-' + action.name).attr({
-        title: title,
-        'aria-label': title,
-        role: 'button'
-      });
+      if(navigation) {
+        action.button = $('<div class="navigation-bar__item"><div class="navigation-bar__icon"></div><div class="navigation-bar__label"></div></div>');
+        action.button.find('.navigation-bar__icon').html(action.icon);
+        action.button.find('.navigation-bar__label').text(Lampa.Lang.translate(action.name == 'movie' ? 'menu_movies' : 'menu_' + action.name));
+        action.button.on('click', OpenAction).insertAfter(search);
+      }
+      else action.button = Lampa.Head.addIcon(action.icon, OpenAction).addClass('head--headeractions-' + action.name);
+      action.button.attr({ title: title, 'aria-label': title, role: 'button' });
     });
 
     actions.concat([
@@ -149,7 +154,7 @@
         },
         field: {
           name: Lampa.Lang.translate(key),
-          description: Lampa.Lang.translate('headeractions_show_button')
+          description: Lampa.Lang.translate(navigation && action.icon ? 'headeractions_show_navigation_button' : 'headeractions_show_button')
         },
         onChange: update_button
       });

@@ -60,6 +60,7 @@
       torrentstyles_text: {ru: 'Текст', en: 'Text'},
       torrentstyles_both: {ru: 'Значки и текст', en: 'Icons and text'},
       torrentstyles_icons: {ru: 'Значки', en: 'Icons'},
+      torrentstyles_bitrate: {ru: 'Показывать битрейт', en: 'Show bitrate'},
       torrentstyles_audio: {ru: 'Показывать аудиокодеки', en: 'Show audio codecs'},
       torrentstyles_audio_hint: {ru: 'Если парсер передаёт данные ffprobe, на карточке появятся метки аудиодорожек', en: 'Show codec badges when the parser provides ffprobe data'},
       torrentstyles_discs: {ru: 'Скрывать диски Blu-ray', en: 'Hide Blu-ray discs'},
@@ -89,6 +90,7 @@
 
     Add('colors', true, true);
     Add('labels', 'icons', false, {text: Translate('text'), both: Translate('both'), icons: Translate('icons')});
+    Add('bitrate', true, false);
     Add('audio', true, true);
     Add('discs', false, true);
   }
@@ -97,6 +99,7 @@
     var body = $(document.body);
     var mode = Lampa.Storage.field(Prefix + 'labels');
     body.toggleClass('torrentstyles-colors', Lampa.Storage.field(Prefix + 'colors'));
+    body.toggleClass('torrentstyles-nobitrate', !Lampa.Storage.field(Prefix + 'bitrate'));
     body.toggleClass('torrentstyles-noaudio', !Lampa.Storage.field(Prefix + 'audio'));
     body.toggleClass('torrentstyles-icons', mode === 'icons');
     body.toggleClass('torrentstyles-text', mode === 'text');
@@ -106,6 +109,7 @@
     var css = [
       '.torrent-list .torrentstyles-icon{width:1.1em;height:1.1em;margin-right:.25em;flex:none}',
       '.torrent-list .torrentstyles-label{font-style:normal}',
+      '.torrentstyles-nobitrate .torrent-list .torrent-item__bitrate{display:none}',
       '.torrentstyles-summary{max-width:22em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.torrentstyles-text .torrentstyles-icon,.torrentstyles-icons .torrentstyles-label,.torrentstyles-noaudio .torrentstyles-codec,.torrentstyles-noaudio .torrentstyles-onlyaudio,.torrent-item__ffprobe > .torrentstyles-codec:before{display:none}',
       '.torrentstyles-colors .torrent-list .torrentstyles-value{display:inline-block;border:.1em solid;border-radius:.5em;padding:.2em .45em;font-size:.9em;font-weight:700;font-variant-numeric:tabular-nums}',

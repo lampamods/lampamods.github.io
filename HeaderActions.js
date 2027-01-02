@@ -98,8 +98,9 @@
     });
 
     var actions = [
-      { name: 'movie', icon: movieIcon, url: 'movie/top_rated' },
-      { name: 'tv', icon: tvIcon, url: 'tv/top_rated' },
+      // CUB can return an empty first page for movies without the trailing slash.
+      { name: 'movie', icon: movieIcon, tmdb: 'movie/top_rated', cub: 'top/hundred/movie/' },
+      { name: 'tv', icon: tvIcon, tmdb: 'tv/top_rated', cub: 'top/hundred/tv' },
       { name: 'history', icon: historyIcon }
     ];
 
@@ -117,12 +118,7 @@
         } else {
           var source = Lampa.Storage.field('source') == 'cub' ? 'cub' : 'tmdb';
 
-          Lampa.Router.call('category_full', {
-            url: source == 'cub' ? 'top/hundred/' + action.name : action.url,
-            title: Lampa.Lang.translate(titleKey),
-            source: source,
-            page: 1
-          });
+          Lampa.Router.call('category_full', { url: action[source], title: Lampa.Lang.translate(titleKey), source: source, page: 1 });
         }
       });
 

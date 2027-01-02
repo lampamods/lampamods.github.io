@@ -104,11 +104,12 @@
 
   function AddStyles() {
     var css = [
-      '.torrent-list .torrentstyles-icon{width:1.1em;height:1.1em;margin-right:.32em;vertical-align:middle}',
+      '.torrent-list .torrentstyles-icon{width:1.1em;height:1.1em;margin-right:.25em;flex:none}',
       '.torrent-list .torrentstyles-label{font-style:normal}',
       '.torrentstyles-summary{max-width:22em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.torrentstyles-text .torrentstyles-icon,.torrentstyles-icons .torrentstyles-label,.torrentstyles-noaudio .torrentstyles-codec,.torrentstyles-noaudio .torrentstyles-onlyaudio,.torrent-item__ffprobe > .torrentstyles-codec:before{display:none}',
       '.torrentstyles-colors .torrent-list .torrentstyles-value{display:inline-block;border:.1em solid;border-radius:.5em;padding:.2em .45em;font-size:.9em;font-weight:700;font-variant-numeric:tabular-nums}',
+      '.torrent-list .torrent-item__details .torrentstyles-metric{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}',
       '.torrent-list .torrentstyles-codec{font-weight:600;background:rgba(0,122,255,.2)}',
       '.torrent-list .torrentstyles-match{color:#34c759;box-shadow:inset 0 0 0 .1em currentColor;background:rgba(52,199,89,.2)}',
       '.torrent-list .torrentstyles-unknown{color:rgba(255,255,255,.65);border:.1em dashed;background:none}'
@@ -134,12 +135,11 @@
     Object.keys(Icons).forEach(function (name) {
       var field = item.find('.torrent-item__' + name);
       var span = field.children('span').first();
-      if(!span.length || field.children('.torrentstyles-icon').length) return;
+      if(!span.length || span.children('.torrentstyles-icon').length) return;
       var value = parseFloat(span.text().replace(',', '.'));
-      var color = isNaN(value) ? '' : ' torrentstyles-' + Color(name, value);
-      if(color) span.addClass('torrentstyles-value' + color);
+      if(!isNaN(value)) span.addClass('torrentstyles-value torrentstyles-' + Color(name, value));
       field.contents().filter(function () { return this.nodeType === 3; }).wrap('<i class="torrentstyles-label"></i>');
-      field.prepend('<svg class="torrentstyles-icon' + color + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + Icons[name] + '</svg>');
+      span.addClass('torrentstyles-metric').prepend('<svg class="torrentstyles-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + Icons[name] + '</svg>');
     });
 
     var size = item.find('.torrent-item__size');

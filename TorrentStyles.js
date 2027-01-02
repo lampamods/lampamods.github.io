@@ -88,7 +88,7 @@
     }
 
     Add('colors', true, true);
-    Add('labels', 'both', false, {text: Translate('text'), both: Translate('both'), icons: Translate('icons')});
+    Add('labels', 'icons', false, {text: Translate('text'), both: Translate('both'), icons: Translate('icons')});
     Add('audio', true, true);
     Add('discs', false, true);
   }
